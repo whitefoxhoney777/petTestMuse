@@ -1,0 +1,23 @@
+{
+  "name": "dolbaltalk",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "돌발톡 - 우리 집 애들 돌발행동 순간에 한마디를 붙여 공유 카드를 만드는 모바일 웹앱",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173"
+  },
+  "dependencies": {
+    "@fontsource/jua": "^5.2.5",
+    "@fontsource/noto-sans-kr": "^5.2.5",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.5"
+  }
+}

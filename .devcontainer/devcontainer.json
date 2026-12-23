@@ -1,0 +1,8 @@
+{
+  "name": "petTestMuse",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "postCreateCommand": "npm install",
+  "forwardPorts": [5173],
+  "portsAttributes": { "5173": { "label": "돌발톡 dev", "onAutoForward": "openBrowser" } },
+  "customizations": { "vscode": { "extensions": ["dbaeumer.vscode-eslint"] } }
+}
