@@ -2572,3 +2572,71 @@ body { min-width: 0; }
   .result-subactions { flex-direction: column; }
   .ghost-btn { min-height: 48px; }
 }
+
+/* ───────── 디자인 다듬기 (2026-12-23): 원본 디자인 기준, 완성도만 ───────── */
+/* 배경 그라데이션을 살짝 부드럽게, 본문 대비 유지 */
+body {
+  background-image:
+    radial-gradient(640px 440px at 92% -6%, rgba(255, 205, 92, 0.32), transparent 66%),
+    radial-gradient(560px 460px at -10% 34%, rgba(255, 140, 108, 0.17), transparent 66%),
+    radial-gradient(680px 560px at 98% 94%, rgba(166, 224, 118, 0.2), transparent 68%);
+}
+.hero h1 { letter-spacing: -0.03em; }
+.hero-sub { color: var(--ink-soft); }
+/* 공유 카드: 그림자 깊이감 + 사진 위 은은한 비네트로 말풍선 가독성 */
+.share-card {
+  border-radius: 28px;
+  box-shadow: 0 6px 0 var(--ink), 0 32px 48px -24px rgba(50, 32, 15, 0.5);
+}
+.card-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(33, 27, 23, 0.08), transparent 22%, transparent 78%, rgba(33, 27, 23, 0.1));
+}
+.card-img { object-position: center 38%; }
+/* 컨트롤 패널 카드감 */
+.step-card, .panel, .control-card {
+  box-shadow: 0 2px 0 rgba(33, 27, 23, 0.9), 0 18px 32px -24px rgba(50, 32, 15, 0.45);
+}
+/* 샘플 썸네일: 사진이 주인공이 되게, 선택 링 또렷하게 */
+.sample-option img, .photo-option img { object-position: center 38%; }
+.sample-option.is-selected, .photo-option.is-selected {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--coral), 0 10px 20px -12px rgba(233, 85, 47, 0.7);
+}
+/* 말투·후보·세그먼트: 눌림감과 선택 상태 정리 */
+.tone-option, .caption-candidates button, .segmented button, .ghost-btn, .help-btn {
+  transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.tone-option:active, .caption-candidates button:active, .segmented button:active { transform: translateY(1px) scale(0.99); }
+.caption-candidates button { border-radius: 16px; background: rgba(255, 253, 248, 0.92); }
+.caption-candidates button.is-active { box-shadow: 2px 2px 0 var(--ink); }
+.segmented { background: rgba(255, 253, 248, 0.85); border-radius: 999px; }
+.segmented button { border-radius: 999px; }
+.segmented button.is-active { box-shadow: 0 2px 8px -2px rgba(50, 32, 15, 0.35); }
+/* 슬라이더 엄지: 잉크 테두리 + 그림자로 집기 쉽게 */
+.slider-row input::-webkit-slider-thumb {
+  border: 2px solid var(--ink);
+  background: #fffdf8;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+.slider-row input::-moz-range-thumb {
+  border: 2px solid var(--ink);
+  background: #fffdf8;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+/* CTA: 코랄 그라데이션 + 깊이 */
+.cta-btn {
+  background-image: linear-gradient(180deg, #ff7d57, var(--coral) 55%, var(--coral-deep));
+  box-shadow: 0 4px 0 var(--ink), 0 16px 28px -14px rgba(233, 85, 47, 0.75);
+}
+.cta-btn:active { box-shadow: 0 1px 0 var(--ink), 0 8px 16px -10px rgba(233, 85, 47, 0.7); }
+/* 입력 포커스 링을 브랜드 색으로 */
+input:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(255, 107, 69, 0.55);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tone-option, .caption-candidates button, .segmented button { transition: none; }
+}

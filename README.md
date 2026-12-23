@@ -26,13 +26,17 @@ npm run preview  # http://localhost:4173
 
 ## 기능
 
-- 샘플 장면 6종 또는 내 사진 업로드 (15MB 이하, 브라우저 안에서만 처리)
+- 무료 샘플 사진 6종(Unsplash) 또는 내 사진 업로드 (15MB 이하, 브라우저 안에서만 처리)
 - 성격 말투 6종, 상황별 추천 대사 후보 선택·직접 수정 (최대 60자)
 - 내 사진일 때 상황 선택 (간식/목욕/산책/상자/우다다/패션쇼/범용)
 - 말풍선 위치(위/가운데/아래), 크기, 좌우 위치 조정
 - 카드 비율 1:1(1080×1080), 4:5(1080×1350), 9:16(1080×1920) PNG 저장
 - Web Share(지원 브라우저), 공유 문구 복사, 돌발톡 워터마크(브랜드 알약)
 - 이름·카드 비율은 브라우저에 기억
+
+## 샘플 사진 출처
+
+샘플 사진 6장은 [Unsplash](https://unsplash.com)의 무료 이미지를 원본 petTest에서 가져온 것입니다. snapshot-push가 바이너리 파일을 올릴 수 없어, 960px로 최적화한 JPEG를 `src/samplePhotos.js`에 data URI로 담아 두었습니다.
 
 ## 고지
 
@@ -43,12 +47,13 @@ npm run preview  # http://localhost:4173
 ```
 index.html
 .devcontainer/devcontainer.json
-public/            manifest, favicon, 샘플 SVG
+public/            manifest, favicon
 src/
   main.jsx         폰트 + 마운트
   App.jsx          상태·인터랙션
   styles.css       스타일 (별도 파일)
   data.js          말투·상황·대사·비율 데이터
+  samplePhotos.js  샘플 사진 6장 (최적화 JPEG data URI)
   cardRenderer.js  Canvas 카드 렌더러
 captions.md        대사 목록 문서
 ```
