@@ -657,7 +657,7 @@ export default function App() {
             <div className="preview-card" ref={cardRef}>
               <div
                 className="share-card"
-                style={{ ...cardVars, '--card-ratio': `${format.width} / ${format.height}`, '--photo-h': `${((format.height - format.bandHeight) / format.height) * 100}%`, '--band-h': `${(format.bandHeight / format.height) * 100}%`, '--bubble-scale': bubbleScale, '--bubble-x': `${bubbleOffsetX / 10.8}cqw` }}
+                style={{ ...cardVars, '--card-ratio': `${format.width} / ${format.height}`, '--card-ratio-num': format.width / format.height, '--photo-h': `${((format.height - format.bandHeight) / format.height) * 100}%`, '--band-h': `${(format.bandHeight / format.height) * 100}%`, '--bubble-scale': bubbleScale, '--bubble-x': `${bubbleOffsetX / 10.8}cqw` }}
                 role="img"
                 aria-label={`${displayName}의 ${incidentTitle} 사진에 ${tone.name} 말투로 "${trimmedCaption || '한마디를 적어보세요'}"라고 적은 공유 카드 미리보기`}
               >

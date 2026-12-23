@@ -2487,3 +2487,88 @@ a {
 .segmented--wrap { flex-wrap: wrap; }
 .slider-row { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; margin-top: 14px; font-size: 14px; font-weight: 700; }
 .slider-row input { width: 100%; accent-color: var(--coral); min-height: 32px; }
+
+/* ───────── 모바일 반응형 보정 (2026-12-23) ───────── */
+/* 작은 화면·폴더블에서도 가로 스크롤 없이 */
+body { min-width: 0; }
+.shell {
+  padding-left: calc(20px + env(safe-area-inset-left, 0px));
+  padding-right: calc(20px + env(safe-area-inset-right, 0px));
+}
+@media (max-width: 359px) {
+  .shell {
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+}
+/* iOS Safari에서 fixed 배경이 스크롤을 버벅이게 하므로 모바일은 scroll */
+@media (max-width: 1023px) {
+  body { background-attachment: scroll; }
+  /* 하단 고정 CTA가 푸터·마지막 콘텐츠를 가리지 않도록 여백 확보 */
+  .app { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  .site-footer { padding-bottom: 18px; }
+}
+/* 터치 영역 최소 44px */
+.help-btn { min-height: 44px; }
+.segmented button { min-height: 44px; }
+.caption-candidates button {
+  min-height: 48px;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* 세그먼트 행: 좁은 화면에서 라벨과 버튼이 겹치지 않게 줄바꿈·균등 분할 */
+.style-row { flex-wrap: wrap; }
+.segmented { flex: 1 1 auto; min-width: 0; }
+.segmented button { flex: 1 1 0; padding: 0 8px; }
+.segmented--wrap button { flex: 1 1 30%; }
+/* 슬라이더: 라벨 위, 조작 영역 넓게, 엄지 크기 키우기 */
+.slider-row { grid-template-columns: 1fr; gap: 2px; }
+.slider-row label { padding-left: 2px; }
+.slider-row input {
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.slider-row input::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+}
+.slider-row input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+}
+/* 카드 미리보기: 9:16에서도 화면을 다 차지하지 않게 높이 제한, 가운데 정렬 */
+.share-card {
+  width: min(100%, calc(68dvh * var(--card-ratio-num, 0.8)));
+  margin-inline: auto;
+}
+@media (min-width: 1024px) {
+  .share-card { width: 100%; }
+}
+/* 가로 모드 폰: 히어로·카드가 화면을 넘지 않게 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero h1 { font-size: 28px; }
+  .share-card { width: min(100%, calc(92dvh * var(--card-ratio-num, 0.8))); }
+  .sheet { max-height: 96dvh; }
+}
+/* 결과 이미지: 선택한 카드 비율 그대로 (4:5 고정 해제) */
+.result-preview img { aspect-ratio: auto; }
+/* 시트 좌우 safe-area */
+.sheet {
+  padding-left: calc(20px + env(safe-area-inset-left, 0px));
+  padding-right: calc(20px + env(safe-area-inset-right, 0px));
+}
+@media (min-width: 640px) {
+  .sheet { padding-left: 26px; padding-right: 26px; }
+}
+/* 이름 입력+셔플 버튼: 아주 좁은 화면에서 세로 배치 */
+@media (max-width: 359px) {
+  .caption-tools { flex-direction: column; align-items: stretch; }
+  .name-field { width: 100%; }
+  .shuffle-btn { width: 100%; min-height: 48px; }
+  .result-subactions { flex-direction: column; }
+  .ghost-btn { min-height: 48px; }
+}
