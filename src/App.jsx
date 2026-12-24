@@ -79,6 +79,17 @@ function detectNativeShare() {
   }
 }
 
+// iOS Safari와 카카오톡·인스타그램 등 인앱 브라우저는 <a download>를 무시하고
+// 이미지를 새 탭으로 열어버려 저장이 실패해요. 이런 환경은 길게 눌러 저장 안내로 돌립니다.
+function detectUnreliableDownload() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua)
+    || (/Macintosh/.test(ua) && typeof document !== 'undefined' && 'ontouchend' in document);
+  const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps|; wv\)/i.test(ua);
+  return isIOS || inApp;
+}
+
 async function writeClipboard(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -125,6 +136,7 @@ function ResultSheet({
   saved,
   copied,
   canShare,
+  saveHint,
   onClose,
   onDownload,
   onShare,
@@ -216,6 +228,13 @@ function ResultSheet({
             </button>
           </div>
         </div>
+
+        {saveHint && (
+          <div className="help-tip" role="status">
+            <LockKeyhole size={17} aria-hidden="true" />
+            <p>이 브라우저에서는 자동 저장이 안 될 수 있어요. 위 카드 이미지를 길게 눌러 저장해 주세요.</p>
+          </div>
+        )}
 
         <p className="result-foot">
           PNG <span aria-hidden="true">·</span> 인스타그램·스토리·단체방에 딱!
@@ -319,9 +338,11 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [creating, setCreating] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveHint, setSaveHint] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showStickyCta, setShowStickyCta] = useState(false);
   const [canShare] = useState(detectNativeShare);
+  const [unreliableDownload] = useState(detectUnreliableDownload);
   const dateText = useRef(formatDate()).current;
   useEffect(() => { localStorage.setItem('dolbal-format', formatId); }, [formatId]);
   useEffect(() => { if (petName) localStorage.setItem('dolbal-name', petName); }, [petName]);
@@ -332,6 +353,7 @@ export default function App() {
   const captionRef = useRef(null);
   const toastTimerRef = useRef(null);
   const uploadTokenRef = useRef(0);
+  const sharingRef = useRef(null);
 
   const sample = sampleId === 'custom' ? null : SAMPLES.find((item) => item.id === sampleId) || firstSample;
   const isCustom = sampleId === 'custom';
@@ -401,7 +423,7 @@ export default function App() {
 
     const handleKeyDown = (event) => {
       if (event.key !== 'Escape') return;
-      if (result) setResult(null);
+      if (result) closeResult();
       else if (helpOpen) setHelpOpen(false);
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -543,6 +565,7 @@ export default function App() {
       });
       const url = URL.createObjectURL(blob);
       setSaved(false);
+      setSaveHint(false);
       setCopied(false);
       setResult({
         blob,
@@ -558,18 +581,31 @@ export default function App() {
 
   const handleDownload = () => {
     if (!result) return;
+    // iOS Safari·인앱 브라우저는 download 속성을 무시하고 새 탭으로 열 수 있어서
+    // 다운로드는 시도하되, 성공을 장담할 수 없는 환경에서는 "저장 완료" 대신
+    // 길게 눌러 저장하는 방법을 시트 안에 계속 보여줘요.
     const link = document.createElement('a');
     link.href = result.url;
     link.download = result.filename;
     document.body.appendChild(link);
     link.click();
     link.remove();
-    setSaved(true);
-    showToast('공유 카드 이미지를 저장했어요!');
+    if (unreliableDownload) {
+      setSaveHint(true);
+    } else {
+      setSaved(true);
+      showToast('공유 카드 이미지를 저장했어요!');
+    }
   };
 
   const handleShare = async () => {
     if (!result) return;
+    // 공유 창이 이미 열려 있는데 또 누르면 navigator.share가 InvalidStateError로 거부돼요.
+    if (sharingRef.current) return;
+    // 호출별 토큰: 이 호출이 건 잠금일 때만 풀어요. 그 사이 시트를 닫았다가(closeResult가
+    // 잠금 해제) 다른 공유가 시작되면, 뒤늦게 끝난 이 호출이 남의 잠금을 풀지 않도록 막아줘요.
+    const shareToken = {};
+    sharingRef.current = shareToken;
     try {
       const file = new File([result.blob], result.filename, { type: 'image/png' });
       if (!navigator.canShare?.({ files: [file] })) {
@@ -582,9 +618,13 @@ export default function App() {
         text: `${displayName}의 돌발행동: "${trimmedCaption}"`,
       });
     } catch (error) {
+      // 중복 탭은 위 sharingRef 가드가 막아주니, 여기로 들어오는 InvalidStateError는
+      // 첫 탭 자체의 실패라 삼키지 않고 안내해요.
       if (error?.name !== 'AbortError') {
         showToast('공유 창을 열지 못했어요. 이미지로 저장해 주세요.', 'error');
       }
+    } finally {
+      if (sharingRef.current === shareToken) sharingRef.current = null;
     }
   };
 
@@ -602,7 +642,9 @@ export default function App() {
   const closeResult = () => {
     setResult(null);
     setSaved(false);
+    setSaveHint(false);
     setCopied(false);
+    sharingRef.current = null;
   };
 
   const cardVars = {
@@ -1030,6 +1072,7 @@ export default function App() {
           saved={saved}
           copied={copied}
           canShare={canShare}
+          saveHint={saveHint}
           onClose={closeResult}
           onDownload={handleDownload}
           onShare={handleShare}
