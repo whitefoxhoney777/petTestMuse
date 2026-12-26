@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FFF7EB"/>
+  <circle cx="1010" cy="110" r="180" fill="#FFE3D3"/>
+  <circle cx="120" cy="560" r="150" fill="#FFE3D3"/>
+  <!-- 발바닥 마크 (favicon과 동일 모티프) -->
+  <g transform="translate(110,150) scale(3.4)">
+    <rect width="64" height="64" rx="18" fill="#FFF7EA"/>
+    <circle cx="32" cy="32" r="23" fill="#FF6B45" stroke="#211B17" stroke-width="4"/>
+    <g fill="#FFF8ED">
+      <ellipse cx="32" cy="37" rx="8" ry="6.8"/>
+      <ellipse cx="22.8" cy="30.4" rx="3.4" ry="4.8" transform="rotate(-26 22.8 30.4)"/>
+      <ellipse cx="28.8" cy="24.8" rx="3.4" ry="4.8" transform="rotate(-9 28.8 24.8)"/>
+      <ellipse cx="35.2" cy="24.8" rx="3.4" ry="4.8" transform="rotate(9 35.2 24.8)"/>
+      <ellipse cx="41.2" cy="30.4" rx="3.4" ry="4.8" transform="rotate(26 41.2 30.4)"/>
+    </g>
+  </g>
+  <!-- 말풍선 -->
+  <g>
+    <rect x="430" y="120" width="620" height="150" rx="42" fill="#FFFFFF" stroke="#211B17" stroke-width="5"/>
+    <path d="M520 268 L480 340 L600 270 Z" fill="#FFFFFF" stroke="#211B17" stroke-width="5" stroke-linejoin="round"/>
+    <text x="740" y="185" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="46" font-weight="700" fill="#211B17">이거 내 거 맞지?</text>
+    <text x="740" y="238" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="30" fill="#8A7B6B">돌발행동 순간, 한마디로 남기기</text>
+  </g>
+  <text x="110" y="480" font-family="'Noto Sans KR', sans-serif" font-size="104" font-weight="800" fill="#211B17">돌발톡</text>
+  <text x="114" y="545" font-family="'Noto Sans KR', sans-serif" font-size="36" fill="#5C4F43">우리 집 강아지·고양이 돌발행동 말풍선 카드</text>
+</svg>

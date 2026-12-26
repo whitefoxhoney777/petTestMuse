@@ -4,19 +4,15 @@
   "description": "반려동물 돌발행동 순간에 한국 집사 말투 말풍선을 붙여 공유 카드를 만드는 돌발톡.",
   "lang": "ko",
   "dir": "ltr",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "background_color": "#FFF7EB",
   "theme_color": "#FFF7EB",
-  "categories": [
-    "photo",
-    "social",
-    "entertainment"
-  ],
+  "categories": ["photo", "social", "entertainment"],
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
