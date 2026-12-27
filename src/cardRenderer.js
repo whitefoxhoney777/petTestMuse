@@ -1,8 +1,10 @@
+import { SCORE_CATEGORIES } from './score.js';
+
 export const CARD = {
   width: 1080,
   height: 1350,
-  photoHeight: 1182,
-  bandHeight: 168,
+  photoHeight: 1006,
+  bandHeight: 344,
   ink: '#211B17',
   cream: '#FFF7EA',
   coral: '#FF6B45',
@@ -52,6 +54,8 @@ async function ensureFonts(text) {
       document.fonts.load('800 23px "Noto Sans KR"', '오늘의 돌발행동'),
       document.fonts.load('700 32px "Noto Sans KR"', text || '돌발행동 포착'),
       document.fonts.load('500 21px "Noto Sans KR"', '2026. 12. 23'),
+      document.fonts.load('700 27px "Noto Sans KR"', '돌발력 심쿵력 표정 연기 포즈 집사 조종력 칭호'),
+      document.fonts.load('800 30px "Noto Sans KR"', '간식 협상가 돌발 천재 심쿵 장인 표정 연기파 포즈 모델'),
     ]);
     await document.fonts.ready;
   } catch {
@@ -347,7 +351,7 @@ function drawBubble(ctx, { caption, tone, position, format, bubbleScale = 1, bub
   ctx.restore();
 }
 
-function drawBand(ctx, { petName, incidentTitle, episode, dateText, format }) {
+function drawBand(ctx, { petName, incidentTitle, episode, dateText, format, score }) {
   const { width } = CARD; const bandHeight = format.bandHeight; const photoHeight = format.height - bandHeight;
   const border = 7;
   const padX = 52;
@@ -424,10 +428,85 @@ function drawBand(ctx, { petName, incidentTitle, episode, dateText, format }) {
   ctx.font = `500 ${dateSize}px "Noto Sans KR", sans-serif`;
   ctx.fillStyle = CARD.muted;
   ctx.fillText(dateText, width - padX, rightTop + noLine + 5.4 + (dateSize * 1.2) / 2);
+  // 오늘의 돌발 점수 (재미용, 전부 칭찬 구간)
+  if (score && Array.isArray(score.scores)) {
+    const dividerY = photoHeight + 136;
+    ctx.fillStyle = '#E8DACA';
+    ctx.fillRect(padX, dividerY, width - padX * 2, 3);
+
+    // 왼쪽: 총점 + 등급 + 칭호
+    const totalCenterY = photoHeight + 192;
+    ctx.textAlign = 'left';
+    ctx.font = '400 92px Jua, "Noto Sans KR", sans-serif';
+    ctx.fillStyle = CARD.ink;
+    const totalText = String(score.total);
+    ctx.fillText(totalText, padX, totalCenterY + 4);
+    const totalWidth = ctx.measureText(totalText).width;
+
+    ctx.font = '600 30px "Noto Sans KR", sans-serif';
+    ctx.fillStyle = CARD.muted;
+    ctx.fillText('/100', padX + totalWidth + 8, totalCenterY + 22);
+    const slashWidth = ctx.measureText('/100').width;
+
+    const gradeWidth = score.grade.length > 1 ? 88 : 68;
+    const gradeX = padX + totalWidth + slashWidth + 24;
+    const gradeY = totalCenterY - 30;
+    roundedRectPath(ctx, gradeX, gradeY, gradeWidth, 56, 16);
+    ctx.fillStyle = CARD.coral;
+    ctx.fill();
+    ctx.font = '400 36px Jua, "Noto Sans KR", sans-serif';
+    ctx.fillStyle = '#FFF8ED';
+    ctx.textAlign = 'center';
+    ctx.fillText(score.grade, gradeX + gradeWidth / 2, totalCenterY + 2);
+
+    ctx.textAlign = 'left';
+    ctx.font = '800 27px "Noto Sans KR", sans-serif';
+    ctx.fillStyle = CARD.ink;
+    ctx.fillText(`칭호 ${score.title} LV.${score.level}`, padX, photoHeight + 262);
+
+    // 오른쪽: 항목별 막대
+    const labelX = 372;
+    const trackX = 546;
+    const trackWidth = 384;
+    const trackHeight = 14;
+    const rowStep = 33;
+    const firstRowCenterY = photoHeight + 160;
+    SCORE_CATEGORIES.forEach((category, index) => {
+      const value = score.scores[index];
+      const centerY = firstRowCenterY + index * rowStep;
+
+      ctx.font = '700 27px "Noto Sans KR", sans-serif';
+      ctx.fillStyle = '#3B3028';
+      ctx.textAlign = 'left';
+      ctx.fillText(category.label, labelX, centerY + 1);
+
+      roundedRectPath(ctx, trackX, centerY - trackHeight / 2, trackWidth, trackHeight, trackHeight / 2);
+      ctx.fillStyle = '#F0E2CE';
+      ctx.fill();
+
+      const fillWidth = Math.max(trackHeight, (trackWidth * value) / 100);
+      const gradient = ctx.createLinearGradient(trackX, 0, trackX + trackWidth, 0);
+      gradient.addColorStop(0, '#FFB35C');
+      gradient.addColorStop(1, CARD.coral);
+      roundedRectPath(ctx, trackX, centerY - trackHeight / 2, fillWidth, trackHeight, trackHeight / 2);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+
+      ctx.font = '800 28px "Noto Sans KR", sans-serif';
+      ctx.fillStyle = CARD.ink;
+      ctx.textAlign = 'right';
+      ctx.fillText(String(value), width - padX, centerY + 1);
+    });
+  }
+
   ctx.font = '500 19px "Noto Sans KR", sans-serif';
   ctx.fillStyle = CARD.muted;
   ctx.textAlign = 'left';
-  ctx.fillText('돌발톡 · AI가 각색한 엔터테인먼트예요', padX, photoHeight + bandHeight - 24);
+  ctx.fillText(
+    '돌발톡 · 오늘의 돌발 점수 · 재미용 점수예요 · AI가 각색한 엔터테인먼트예요',
+    padX,
+    photoHeight + bandHeight - 24,
+  );
 
   ctx.restore();
 }
@@ -437,8 +516,8 @@ function drawBand(ctx, { petName, incidentTitle, episode, dateText, format }) {
  */
 export async function renderShareCard({
   imageSrc, caption, tone, position, petName, incidentTitle, episode, dateText,
-  format = { width: 1080, height: 1350, bandHeight: 168 },
-  bubbleScale = 1, bubbleOffsetX = 0,
+  format = { width: 1080, height: 1350, bandHeight: 344 },
+  bubbleScale = 1, bubbleOffsetX = 0, score = null,
 }) {
   const image = await loadImage(imageSrc);
   await ensureFonts(caption);
@@ -455,7 +534,7 @@ export async function renderShareCard({
   drawPhoto(ctx, image, format);
   drawBubble(ctx, { caption, tone, position, format, bubbleScale, bubbleOffsetX });
   drawBrandPill(ctx);
-  drawBand(ctx, { petName, incidentTitle, episode, dateText, format });
+  drawBand(ctx, { petName, incidentTitle, episode, dateText, format, score });
 
   const blob = await new Promise((resolve, reject) => {
     canvas.toBlob((result) => {

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { CUSTOM_SAMPLE, FORMATS, SAMPLES, SITUATIONS, TONES, getCaptions } from './data.js';
 import { renderShareCard } from './cardRenderer.js';
+import { SCORE_CATEGORIES, rollScores, summarizeScores } from './score.js';
 
 const TONE_ICONS = {
   heart: Heart,
@@ -330,6 +331,7 @@ export default function App() {
   const [bubbleScale, setBubbleScale] = useState(1);
   const [bubbleOffsetX, setBubbleOffsetX] = useState(0);
   const [situationId, setSituationId] = useState('custom');
+  const [scores, setScores] = useState(() => rollScores(firstSample.id));
   const [petName, setPetName] = useState(() => localStorage.getItem('dolbal-name') || firstSample.petName);
   const [bubblePulse, setBubblePulse] = useState(0);
   const [shufflePulse, setShufflePulse] = useState(0);
@@ -368,6 +370,7 @@ export default function App() {
     : active.title;
   const episode = isCustom ? SAMPLES.length + 1 : SAMPLES.findIndex((item) => item.id === sampleId) + 1;
   const displayName = petName.trim() || '우리 집 애';
+  const scoreSummary = summarizeScores(scores);
   const trimmedCaption = caption.trim();
   const bubbleSizeClass = getBubbleSizeClass(trimmedCaption || '여기에 한마디를 적어보세요');
   const ToneIcon = TONE_ICONS[tone.icon] || Heart;
@@ -477,6 +480,11 @@ export default function App() {
     setPetName(nextSample.petName);
     setBubblePos(nextSample.defaultPos);
     resetCaptionFor(id, toneId); setSituationId(id);
+    setScores(rollScores(id));
+  };
+
+  const handleRerollScores = () => {
+    setScores(rollScores(captionSituation));
   };
 
   const handleSelectTone = (id) => {
@@ -527,6 +535,7 @@ export default function App() {
       setPetName('');
       setBubblePos('bottom');
       setSituationId('custom'); resetCaptionFor('custom', toneId);
+      setScores(rollScores('custom'));
       showToast('사진을 불러왔어요! 이제 한마디를 골라보세요.');
     };
     probe.onerror = () => {
@@ -562,6 +571,7 @@ export default function App() {
         format,
         bubbleScale,
         bubbleOffsetX,
+        score: { scores, ...scoreSummary },
       });
       const url = URL.createObjectURL(blob);
       setSaved(false);
@@ -701,7 +711,7 @@ export default function App() {
                 className="share-card"
                 style={{ ...cardVars, '--card-ratio': `${format.width} / ${format.height}`, '--card-ratio-num': format.width / format.height, '--photo-h': `${((format.height - format.bandHeight) / format.height) * 100}%`, '--band-h': `${(format.bandHeight / format.height) * 100}%`, '--bubble-scale': bubbleScale, '--bubble-x': `${bubbleOffsetX / 10.8}cqw` }}
                 role="img"
-                aria-label={`${displayName}의 ${incidentTitle} 사진에 ${tone.name} 말투로 "${trimmedCaption || '한마디를 적어보세요'}"라고 적은 공유 카드 미리보기`}
+                aria-label={`${displayName}의 ${incidentTitle} 사진에 ${tone.name} 말투로 "${trimmedCaption || '한마디를 적어보세요'}"라고 적고, 오늘의 돌발 점수 ${scoreSummary.total}점 ${scoreSummary.grade}등급 칭호 ${scoreSummary.title} LV.${scoreSummary.level}가 붙은 공유 카드 미리보기`}
               >
                 <div className="card-photo">
                   {imageSrc ? (
@@ -733,18 +743,51 @@ export default function App() {
                 </div>
 
                 <div className="card-band">
-                  <div className="band-left">
-                    <span className="band-kicker">오늘의 돌발행동</span>
-                    <div className="band-main">
-                      <span className="band-name">{displayName}</span>
-                      <span className="band-dot" aria-hidden="true" />
-                      <span className="band-title">{incidentTitle}</span>
+                  <div className="band-top">
+                    <div className="band-left">
+                      <span className="band-kicker">오늘의 돌발행동</span>
+                      <div className="band-main">
+                        <span className="band-name">{displayName}</span>
+                        <span className="band-dot" aria-hidden="true" />
+                        <span className="band-title">{incidentTitle}</span>
+                      </div>
+                    </div>
+                    <div className="band-right" aria-hidden="true">
+                      <span className="band-no">NO. {String(episode).padStart(2, '0')}</span>
+                      <span className="band-date">{dateText}</span>
                     </div>
                   </div>
-                  <div className="band-right" aria-hidden="true">
-                    <span className="band-no">NO. {String(episode).padStart(2, '0')}</span>
-                    <span className="band-date">{dateText}</span>
+                  <div className="band-score">
+                    <div className="band-score-left">
+                      <div className="band-score-total-row">
+                        <span className="band-score-total">
+                          {scoreSummary.total}
+                          <small>/100</small>
+                        </span>
+                        <span className="band-grade">{scoreSummary.grade}</span>
+                      </div>
+                      <span className="band-score-title">
+                        칭호 {scoreSummary.title} LV.{scoreSummary.level}
+                      </span>
+                    </div>
+                    <div className="band-score-bars" aria-hidden="true">
+                      {SCORE_CATEGORIES.map((category, index) => (
+                        <div className="band-score-row" key={category.id}>
+                          <span className="band-score-label">{category.label}</span>
+                          <span className="band-score-track">
+                            <span
+                              className="band-score-fill"
+                              style={{ width: `${scores[index]}%` }}
+                            />
+                          </span>
+                          <span className="band-score-num">{scores[index]}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
+                  <span className="band-foot">
+                    돌발톡 · 오늘의 돌발 점수 · 재미용 점수예요 · AI가 각색한 엔터테인먼트예요
+                  </span>
                 </div>
               </div>
             </div>
@@ -978,7 +1021,7 @@ export default function App() {
                   {SITUATIONS.map((item) => (
                     <button key={item.id} type="button" className={situationId === item.id ? 'is-active' : ''}
                       aria-pressed={situationId === item.id}
-                      onClick={() => { setSituationId(item.id); resetCaptionFor(item.id, toneId); }}>
+                      onClick={() => { setSituationId(item.id); resetCaptionFor(item.id, toneId); setScores(rollScores(item.id)); }}>
                       {item.name}
                     </button>
                   ))}
@@ -1003,6 +1046,13 @@ export default function App() {
               <label htmlFor="bubble-x">좌우 위치</label>
               <input id="bubble-x" type="range" min="-40" max="80" step="10" value={bubbleOffsetX}
                 onChange={(e) => setBubbleOffsetX(Number(e.target.value))} />
+            </div>
+            <div className="style-row">
+              <span className="style-label" id="score-label">오늘의 돌발 점수</span>
+              <button type="button" className="shuffle-btn score-reroll-btn" aria-labelledby="score-label" onClick={handleRerollScores}>
+                <Dices size={17} strokeWidth={2.4} />
+                점수 다시 뽑기
+              </button>
             </div>
           </section>
 

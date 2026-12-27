@@ -2648,3 +2648,120 @@ input:focus-visible, textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .tone-option, .caption-candidates button, .segmented button { transition: none; }
 }
+
+/* 오늘의 돌발 점수 (카드 하단 밴드) */
+.card-band {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  padding-bottom: 1.6cqw;
+}
+.band-top {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2cqw;
+}
+.band-score {
+  width: 100%;
+  display: flex;
+  gap: 3cqw;
+  margin-top: 1.6cqw;
+  padding-top: 1.5cqw;
+  border-top: 0.28cqw solid var(--line);
+}
+.band-score-left {
+  flex: none;
+  width: 26cqw;
+}
+.band-score-total-row {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+}
+.band-score-total {
+  font-family: var(--font-display);
+  font-size: 8.2cqw;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.band-score-total small {
+  margin-left: 0.6cqw;
+  font-family: var(--font-body);
+  font-size: 2.6cqw;
+  font-weight: 600;
+  color: var(--muted);
+}
+.band-grade {
+  flex: none;
+  padding: 0.7cqw 1.8cqw;
+  font-family: var(--font-display);
+  font-size: 3.2cqw;
+  line-height: 1.1;
+  color: #fff8ed;
+  background: var(--coral);
+  border-radius: 1.5cqw;
+}
+.band-score-title {
+  display: block;
+  margin-top: 1.1cqw;
+  font-size: 2.3cqw;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.band-score-bars {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.3cqw;
+}
+.band-score-row {
+  display: grid;
+  grid-template-columns: 15.5cqw 1fr 4.5cqw;
+  align-items: center;
+  gap: 1.2cqw;
+  font-size: 2.5cqw;
+  line-height: 1.1;
+}
+.band-score-label {
+  font-weight: 700;
+  color: #3b3028;
+  white-space: nowrap;
+}
+.band-score-track {
+  height: 1.3cqw;
+  border-radius: 99px;
+  background: #f0e2ce;
+  overflow: hidden;
+}
+.band-score-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ffb35c, var(--coral));
+  transition: width 0.5s ease;
+}
+.band-score-num {
+  font-weight: 800;
+  text-align: right;
+  color: var(--ink);
+}
+.band-foot {
+  margin-top: auto;
+  padding-top: 1cqw;
+  font-size: 1.76cqw;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.score-reroll-btn {
+  flex: none;
+  min-height: 44px;
+}

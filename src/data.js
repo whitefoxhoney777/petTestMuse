@@ -148,10 +148,11 @@ export const SITUATIONS = [
   { id: 'fashion-show', name: '패션쇼' },
 ];
 
+// bandHeight에는 이름·상황 줄 아래 오늘의 돌발 점수 행까지 포함됩니다.
 export const FORMATS = [
-  { id: '1:1', name: '1:1 정사각', width: 1080, height: 1080, bandHeight: 168 },
-  { id: '4:5', name: '4:5 피드', width: 1080, height: 1350, bandHeight: 168 },
-  { id: '9:16', name: '9:16 스토리', width: 1080, height: 1920, bandHeight: 190 },
+  { id: '1:1', name: '1:1 정사각', width: 1080, height: 1080, bandHeight: 344 },
+  { id: '4:5', name: '4:5 피드', width: 1080, height: 1350, bandHeight: 344 },
+  { id: '9:16', name: '9:16 스토리', width: 1080, height: 1920, bandHeight: 366 },
 ];
 
 export const CUSTOM_SAMPLE = {
